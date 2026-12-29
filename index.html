@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plan sheet and linear cuts in millimeters. See cut diagrams, kerf, offcuts and material costs, then print a workshop copy. Calculations stay in your browser.">
+<title>KerfPick | Sheet and linear cut planner</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="planner.js"></script>
+<script defer src="drawing.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="sheet" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M14 4v16M3 12h11"/></symbol>
+<symbol id="linear" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M9 8v8m7-8v8"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5m0 9h3V8H3v9h3m0-4h12v8H6zm11-2h1"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.3c-1 .7-2 1.2-2 2.7m0 3h.05" stroke-width="2"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="pieces" viewBox="0 0 24 24"><rect x="3" y="3" width="7.3" height="7.3" rx="1"/><rect x="3" y="14" width="7.3" height="7.3" rx="1"/><rect x="14" y="3" width="7.3" height="7.3" rx="1"/><rect x="14" y="14" width="7.3" height="7.3" rx="1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="grain" viewBox="0 0 24 24"><path d="M1 12h22m-4-4 4 4-4 4M5 8l-4 4 4 4"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M5 11V8a5 5 0 0 1 5-5h8m-3 3 3-3-3-3" transform="translate(0 2)"/><rect x="10" y="10" width="11" height="8" rx="1"/><path d="M5 16v5h10"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<header><div class="shell bar">
+<div class="brand">
+<h1><img src="mark.svg" width="39" height="39" alt="">KerfPick</h1>
+<button id="getMac" class="outline" aria-label="Download for Mac" aria-haspopup="dialog" aria-controls="mac">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+<span><span class="downloadLabel">Download for </span>Mac</span>
+</button>
+</div>
+<nav aria-label="Stock type">
+<button data-mode="sheet" aria-pressed="true"><svg><use href="#sheet"/></svg>Sheets</button>
+<button data-mode="board" aria-pressed="false"><svg><use href="#linear"/></svg>Linear</button>
+</nav>
+<div class="actions"><button id="help"><svg><use href="#question"/></svg>Help</button><button class="primary" id="print" aria-label="Print / Save PDF" disabled><svg><use href="#printer"/></svg><span>Print<span class="saveLabel"> / Save PDF</span></span></button></div>
+</div></header>
+<noscript>Enable JavaScript to calculate a plan in your browser.</noscript>
+<main class="shell">
+<aside id="editor" aria-label="Cut list">
+<section class="card">
+<div class="row heading"><h2><svg><use href="#stack"/></svg>Material<small class="mobile">(mm)</small></h2><span class="units">Dimensions in mm</span><button class="mobile primary" id="view">View layout</button></div>
+<div id="material"></div>
+</section>
+<section class="card parts">
+<div class="row heading"><h2><svg><use href="#pieces"/></svg>Parts</h2><button id="add" class="outline"><svg><use href="#plus"/></svg>Add part</button></div>
+<div id="parts"></div>
+<p id="tip" class="hint"></p>
+</section>
+<div id="warning" role="alert" hidden></div>
+<div class="row reset"><button id="reset"><svg><use href="#undo"/></svg>Reset example</button><span id="count"></span></div>
+<button class="mobile primary" id="viewBottom">View layout</button>
+</aside>
+<article id="layout" aria-label="Cut layout" tabindex="-1">
+<div id="status" class="sr" role="status"></div>
+<button id="edit" class="mobile outline">Edit measurements</button>
+<div id="results"></div>
+</article>
+</main>
+<footer class="shell"><span><svg><use href="#lock"/></svg>Calculated in this browser. No sync. Reloading clears edits.</span><span>Planning estimates only. Verify dimensions and grain before cutting.</span></footer>
+<dialog id="mac" aria-labelledby="macTitle" aria-describedby="macRequirements macNotice">
+<div class="row"><h2 id="macTitle">KerfPick 1.9 for Mac</h2><button aria-label="Close download" data-close><svg><use href="#close"/></svg></button></div>
+<p id="macRequirements">Requires Apple silicon and macOS 14+.</p>
+<p id="macNotice">Apple has not notarized this app. macOS may block it from opening.</p>
+<a class="primary" href="https://github.com/SueBwj/kerfpick/releases/download/v1.9/KerfPick-Mac-1.9.dmg">Download DMG</a>
+<a href="https://github.com/SueBwj/kerfpick/releases/tag/v1.9" target="_blank" rel="noopener noreferrer">Release details and checksum on GitHub</a>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">Planning your cuts</h2><button aria-label="Close help" data-close><svg><use href="#close"/></svg></button></div>
+<h3>1. Set up your stock</h3>
+<p>Choose Sheets for panels or Linear for boards, pipe and trim. Use one stock size per plan. Enter 1 to 10,000 mm with up to one decimal place. Leave the USD price blank to skip costing. Enter 0 for free stock.</p>
+<h3>2. Account for the blade</h3>
+<p>Kerf is the width removed by each cut (0 to 20 mm). An exact fit needs no final cut. Any positive gap must fit a full kerf. On sheets, edge trim reserves 0 to 100 mm on each side, including the trim cut.</p>
+<h3>3. Add finished parts</h3>
+<p>Enter up to 20 rows and 100 pieces. Sheet length runs along the grain. Leave Rotate unchecked to keep part length parallel to it. Check it only if a quarter turn is acceptable. Grain patterns are not matched.</p>
+<h3>4. Read the plan</h3>
+<p>Edits recalculate immediately. Select a stock number to inspect its parts and offcuts. Select a cut to locate it on the drawing. Utilization is finished area or length divided by all purchased stock, including losses.</p>
+<p>KerfPick compares straight-through layouts and uses a length-packing heuristic for boards. A global optimum is not guaranteed. Check material, grain and saw capacity before cutting.</p>
+<p>Plans stay in this tab with no sync or storage. Use Print / Save PDF for a copy of all sheets or boards before reloading.</p>
+</dialog>
+<dialog id="zoom" aria-labelledby="zoomTitle"><div class="row"><h2 id="zoomTitle"></h2><button data-close aria-label="Close enlarged drawing"><svg><use href="#close"/></svg></button></div><div id="large"></div></dialog>
+<dialog id="confirm" aria-labelledby="resetTitle"><h2 id="resetTitle">Reset example?</h2><p>This replaces the measurements and parts in this mode.</p><div class="actions"><button data-close>Cancel</button><button id="replace" class="primary">Reset example</button></div></dialog>
+<div id="paper"></div>
+</body></html>
