@@ -20,11 +20,13 @@
 
 In **Sheets**, change **Qty** on the **Shelf** row from **4** to **5**, then **6**. The layout updates as you type.
 
-| Shelves | Sheets to buy | Material cost | Utilization |
+| Shelves | Sheets | Cost | Used |
 | ---: | ---: | ---: | ---: |
 | 4 | 1 | $64 | 80.3% |
 | 5 | 1 | $64 | 87.1% |
 | 6 | 2 | $128 | 46.9% |
+
+**Used** is the share of the purchased sheet area that ends up in finished parts.
 
 The sample uses 2440 × 1220 mm sheets at $64 each, with 5 mm trimmed from each edge. Try **Cut steps** to highlight a cut on the diagram, or **Offcuts** to see what you can keep.
 
